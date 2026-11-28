@@ -39,6 +39,6 @@ jobs:
       - name: Controlla VIX
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-          VIX_THRESHOLD: "30"
+          VIX_THRESHOLD: "23.50"
           FORCE: ${{ inputs.force }}
         run: python vix_alert.py
