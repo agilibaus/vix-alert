@@ -1,0 +1,44 @@
+name: VIX alert
+
+on:
+  schedule:
+    - cron: "*/30 13-21 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Ignora fascia oraria (per test)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vix
+  cancel-in-progress: false
+
+jobs:
+  vix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install yfinance requests
+
+      - uses: actions/cache@v4
+        with:
+          path: state
+          key: vix-state-${{ github.run_id }}
+          restore-keys: vix-state-
+
+      - name: Controlla VIX
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          VIX_THRESHOLD: "30"
+          FORCE: ${{ inputs.force }}
+        run: python vix_alert.py
